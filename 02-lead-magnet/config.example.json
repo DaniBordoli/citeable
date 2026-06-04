@@ -1,0 +1,9 @@
+{
+  "brand": "Linear",
+  "aliases": ["Linear app", "linear.app"],
+  "category": "project management software for engineering teams",
+  "competitors": ["Jira", "Asana", "ClickUp", "Trello", "Notion"],
+  "useCase": "startups",
+  "customPrompts": [],
+  "promptCount": 6
+}

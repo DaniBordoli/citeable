@@ -1,0 +1,13 @@
+{
+  "name": "citeable-checker",
+  "version": "0.1.0",
+  "description": "AI Visibility Checker — does AI recommend your product? (Citeable core engine)",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "check": "node index.js"
+  },
+  "license": "UNLICENSED"
+}

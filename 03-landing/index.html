@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Citeable — Do AI assistants recommend your product?</title>
+<meta name="description" content="See whether ChatGPT, Perplexity, Gemini and Google AI mention your product — and learn how to get cited more. Built for SaaS founders." />
+<style>
+  :root {
+    --bg: #0b0d12;
+    --bg-soft: #12151c;
+    --card: #161a23;
+    --border: #232836;
+    --text: #e8ecf3;
+    --muted: #9aa4b6;
+    --accent: #6c8cff;
+    --accent-2: #3ddc97;
+    --radius: 14px;
+    --maxw: 1080px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(1200px 600px at 70% -10%, #1a2030 0%, var(--bg) 55%);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  /* Nav */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 0;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -0.02em; }
+  .logo .dot { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); display: inline-block; }
+  .badge { font-size: 12px; color: var(--muted); border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px; }
+
+  /* Hero */
+  header { padding: 70px 0 50px; text-align: center; }
+  .pill {
+    display: inline-block; font-size: 13px; color: var(--accent-2);
+    background: rgba(61,220,151,0.08); border: 1px solid rgba(61,220,151,0.25);
+    padding: 6px 14px; border-radius: 999px; margin-bottom: 26px;
+  }
+  h1 {
+    font-size: clamp(34px, 6vw, 58px); line-height: 1.05; letter-spacing: -0.03em;
+    font-weight: 800; margin-bottom: 22px;
+  }
+  h1 .grad { background: linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font-size: clamp(17px, 2.4vw, 21px); color: var(--muted); max-width: 660px; margin: 0 auto 38px; }
+
+  /* Form */
+  .capture { display: flex; gap: 10px; max-width: 480px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+  .capture input {
+    flex: 1; min-width: 240px; padding: 15px 18px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text); font-size: 16px;
+  }
+  .capture input:focus { outline: none; border-color: var(--accent); }
+  .btn {
+    padding: 15px 26px; border-radius: var(--radius); border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #0b0d12; font-weight: 700; font-size: 16px; transition: transform .15s ease, opacity .15s;
+  }
+  .btn:hover { transform: translateY(-1px); opacity: 0.95; }
+  .form-note { font-size: 13px; color: var(--muted); margin-top: 14px; }
+  .ok-msg { display: none; margin-top: 16px; color: var(--accent-2); font-weight: 600; }
+
+  /* Mock checker card */
+  .demo { margin: 60px auto 0; max-width: 720px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 26px; text-align: left; box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+  }
+  .card h3 { font-size: 15px; color: var(--muted); font-weight: 600; margin-bottom: 18px; text-transform: uppercase; letter-spacing: 0.08em; }
+  .row { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--border); }
+  .row:last-child { border-bottom: none; }
+  .row .model { display: flex; align-items: center; gap: 11px; font-weight: 600; }
+  .swatch { width: 9px; height: 9px; border-radius: 50%; }
+  .res { font-size: 14px; }
+  .yes { color: var(--accent-2); }
+  .no { color: #ff7a7a; }
+  .pos { color: var(--muted); font-size: 13px; }
+
+  /* Sections */
+  section { padding: 64px 0; }
+  .section-title { text-align: center; font-size: clamp(26px, 4vw, 38px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .section-sub { text-align: center; color: var(--muted); max-width: 620px; margin: 0 auto 46px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .feature { background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; }
+  .feature .icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(108,140,255,0.12); display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 16px; }
+  .feature h4 { font-size: 18px; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .feature p { color: var(--muted); font-size: 15px; }
+
+  .stat-band { background: var(--bg-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: center; }
+  .stat .n { font-size: clamp(28px, 5vw, 42px); font-weight: 800; background: linear-gradient(120deg, var(--accent), var(--accent-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stat .l { color: var(--muted); font-size: 14px; }
+
+  /* CTA */
+  .cta { text-align: center; }
+  .cta .card { max-width: 620px; margin: 0 auto; text-align: center; }
+
+  footer { padding: 40px 0 60px; text-align: center; color: var(--muted); font-size: 14px; border-top: 1px solid var(--border); margin-top: 30px; }
+
+  @media (max-width: 760px) {
+    .grid, .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo"><span class="dot"></span> Citeable</div>
+    <span class="badge">Coming soon · Early access</span>
+  </nav>
+
+  <header>
+    <span class="pill">Built for SaaS founders</span>
+    <h1>Does AI <span class="grad">recommend your product</span>?</h1>
+    <p class="sub">Search is shifting to ChatGPT, Perplexity, Gemini and Google AI. Citeable shows you whether they mention your product — and exactly how to get cited more.</p>
+
+    <form class="capture" id="capture-form">
+      <input type="email" id="email" placeholder="you@startup.com" required />
+      <button class="btn" type="submit">Get early access</button>
+    </form>
+    <p class="form-note">Free AI visibility check when we launch. No spam — just your invite.</p>
+    <p class="ok-msg" id="ok-msg">✓ You're on the list. We'll email your free visibility report soon.</p>
+
+    <div class="demo">
+      <div class="card">
+        <h3>Sample report · "best [your category] tool"</h3>
+        <div class="row">
+          <span class="model"><span class="swatch" style="background:#10a37f"></span> ChatGPT</span>
+          <span class="res"><span class="yes">Mentioned</span> <span class="pos">· position 3 of 6</span></span>
+        </div>
+        <div class="row">
+          <span class="model"><span class="swatch" style="background:#8e5cff"></span> Perplexity</span>
+          <span class="res"><span class="no">Not mentioned</span> <span class="pos">· 2 competitors cited</span></span>
+        </div>
+        <div class="row">
+          <span class="model"><span class="swatch" style="background:#4285f4"></span> Google AI Overviews</span>
+          <span class="res"><span class="yes">Mentioned</span> <span class="pos">· position 1</span></span>
+        </div>
+        <div class="row">
+          <span class="model"><span class="swatch" style="background:#d97757"></span> Claude</span>
+          <span class="res"><span class="no">Not mentioned</span> <span class="pos">· cited source: g2.com</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2 class="section-title">Your customers ask AI before they ask Google</h2>
+    <p class="section-sub">If the assistant doesn't name you, you don't exist in that buying moment. Citeable turns that black box into a dashboard.</p>
+    <div class="grid">
+      <div class="feature">
+        <div class="icon">🔍</div>
+        <h4>Track every model</h4>
+        <p>We run the prompts your buyers actually use across ChatGPT, Perplexity, Gemini and Google AI — and log who gets mentioned.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">⚔️</div>
+        <h4>See who beats you</h4>
+        <p>Find out which competitors the AI recommends instead of you, and which sources it's citing to do it.</p>
+      </div>
+      <div class="feature">
+        <div class="icon">📈</div>
+        <h4>Get an action list</h4>
+        <p>Not just metrics — concrete steps to get cited: which pages to create, where to show up, what to fix.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stat-band">
+  <section>
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat"><div class="n">~25%</div><div class="l">drop in traditional search traffic projected by 2026</div></div>
+        <div class="stat"><div class="n">800M+</div><div class="l">weekly ChatGPT users asking for recommendations</div></div>
+        <div class="stat"><div class="n">60%</div><div class="l">of Google searches now show AI Overviews</div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="cta">
+  <div class="wrap">
+    <div class="card">
+      <h2 class="section-title">Be visible where buying decisions happen</h2>
+      <p class="section-sub" style="margin-bottom:28px;">Join the early access list and get your first AI visibility report free at launch.</p>
+      <form class="capture" id="capture-form-2">
+        <input type="email" id="email-2" placeholder="you@startup.com" required />
+        <button class="btn" type="submit">Get early access</button>
+      </form>
+      <p class="ok-msg" id="ok-msg-2">✓ You're on the list.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Citeable · Generative Engine Optimization for founders · © 2026
+  </div>
+</footer>
+
+<script>
+  // Placeholder capture — stores locally in memory until we wire a real backend (Formspree / Supabase / etc.)
+  const leads = [];
+  function handleSubmit(formId, inputId, msgId) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const val = document.getElementById(inputId).value.trim();
+      if (!val) return;
+      leads.push(val);
+      console.log('Captured lead (placeholder):', val, '— total:', leads.length);
+      form.style.display = 'none';
+      const msg = document.getElementById(msgId);
+      if (msg) msg.style.display = 'block';
+    });
+  }
+  handleSubmit('capture-form', 'email', 'ok-msg');
+  handleSubmit('capture-form-2', 'email-2', 'ok-msg-2');
+</script>
+</body>
+</html>
