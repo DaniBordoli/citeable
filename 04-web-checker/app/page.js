@@ -1,6 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Sections, UpgradeCTA } from "./sections";
+import { createClient } from "@/lib/supabase/client";
+import { track } from "@/lib/analytics";
+import { getAttribution } from "@/lib/attribution";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 function Bar({ pct }) {
   return (
@@ -39,6 +45,29 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [report, setReport] = useState(null);
   const [error, setError] = useState("");
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return;
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => setUser(data?.user || null));
+  }, []);
+
+  async function signOut() {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    window.location.reload();
+  }
+
+  function fillExample() {
+    setForm({
+      ...form,
+      brand: "Linear",
+      category: "project management software for engineering teams",
+      competitors: "Jira, Asana, Notion, Trello",
+      useCase: "startups",
+    });
+  }
 
   const upd = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
@@ -49,11 +78,12 @@ export default function Home() {
       const res = await fetch("/api/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, attribution: getAttribution() }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Algo salió mal.");
       setReport(data.report);
+      track("check_run", { plan: data.plan, visibility: data.report?.visibilityScore });
     } catch (err) {
       setError(String(err.message || err));
     } finally {
@@ -70,7 +100,14 @@ export default function Home() {
         <nav className="ml-auto flex items-center gap-5 text-sm text-muted">
           <a href="/history" className="hover:text-ink transition">Histórico</a>
           <a href="/pricing" className="hover:text-ink transition">Planes</a>
-          <a href="/login" className="hover:text-ink transition">Ingresar</a>
+          {user ? (
+            <span className="flex items-center gap-3">
+              <a href="/account" className="text-ink hover:underline hidden sm:inline">{user.email}</a>
+              <button onClick={signOut} className="hover:text-ink transition">Salir</button>
+            </span>
+          ) : (
+            <a href="/login" className="hover:text-ink transition">Ingresar</a>
+          )}
         </nav>
       </div>
 
@@ -91,10 +128,12 @@ export default function Home() {
         <Field label="Categoría *" placeholder="project management software for engineering teams" value={form.category} onChange={upd("category")} />
         <Field label="Competidores (separados por coma)" placeholder="Jira, Asana, Notion, Trello" value={form.competitors} onChange={upd("competitors")} />
         <Field label="Email (para enviarte el reporte completo)" placeholder="you@startup.com" value={form.email} onChange={upd("email")} type="email" />
-        <button disabled={loading} className="grad-btn text-bg font-bold w-full py-3 rounded-xl disabled:opacity-60 transition">
+        <Button type="submit" size="lg" disabled={loading} className="w-full">
           {loading ? "Analizando la IA…" : "Correr mi visibility check gratis"}
-        </button>
-        <p className="text-xs text-muted text-center">Gratis · 5 prompts · sin tarjeta. Tier gratis: 5 checks por hora.</p>
+        </Button>
+        <p className="text-xs text-muted text-center">
+          Gratis · 5 prompts · sin tarjeta · <button type="button" onClick={fillExample} className="text-accent hover:underline">probar con un ejemplo</button>
+        </p>
       </form>
 
       {error && <div className="mt-6 p-4 rounded-xl border border-red-500/40 bg-red-500/10 text-red-300 text-sm">{error}</div>}
@@ -102,6 +141,8 @@ export default function Home() {
       {loading && <p className="mt-8 text-center text-muted animate-pulse">Consultando a los modelos… esto tarda ~10-20s.</p>}
 
       {report && <Report report={report} />}
+
+      {!report && !loading && <Sections />}
 
       <footer className="mt-16 pt-8 border-t border-bordr text-center text-sm text-muted">
         Citeable · Generative Engine Optimization for founders
@@ -114,10 +155,7 @@ function Field({ label, ...props }) {
   return (
     <label className="block">
       <span className="block text-sm text-muted mb-1.5">{label}</span>
-      <input
-        {...props}
-        className="w-full px-4 py-3 rounded-xl bg-bgsoft border border-bordr text-ink placeholder:text-muted/60 focus:outline-none focus:border-accent transition"
-      />
+      <Input {...props} />
     </label>
   );
 }
@@ -194,6 +232,8 @@ function Report({ report }) {
       {report.errors?.length > 0 && (
         <p className="text-xs text-muted">⚠ {report.errors.length} chequeo(s) fallaron: {report.errors[0].error.slice(0, 100)}</p>
       )}
+
+      <UpgradeCTA />
     </div>
   );
 }

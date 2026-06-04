@@ -103,6 +103,16 @@ export async function getSubscriptionByUser(userId) {
 }
 
 /** Upsert de la suscripción (lo llama el webhook de LemonSqueezy). */
+export async function listLeads(limit = 200) {
+  if (!dbConfigured()) return [];
+  return (await sb(`leads?order=created_at.desc&limit=${limit}`)) || [];
+}
+
+export async function listSubscriptions(limit = 200) {
+  if (!dbConfigured()) return [];
+  return (await sb(`subscriptions?order=created_at.desc&limit=${limit}`)) || [];
+}
+
 export async function upsertSubscription(row) {
   if (!dbConfigured()) return null;
   const data = await sb("subscriptions?on_conflict=user_id", {

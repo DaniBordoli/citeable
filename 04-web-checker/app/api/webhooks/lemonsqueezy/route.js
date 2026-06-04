@@ -64,6 +64,7 @@ export async function POST(req) {
       status,
       ls_subscription_id: String(payload?.data?.id || ""),
       ls_customer_id: String(attr.customer_id || ""),
+      customer_portal: attr.urls?.customer_portal || null,
       current_period_end: attr.renews_at || attr.ends_at || null,
     });
   } catch (err) {

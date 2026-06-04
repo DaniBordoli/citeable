@@ -1,4 +1,5 @@
 import "./globals.css";
+import { Analytics } from "./providers";
 
 export const metadata = {
   title: "Citeable — Does AI recommend your product?",
@@ -8,7 +9,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><Analytics />{children}</body>
     </html>
   );
 }

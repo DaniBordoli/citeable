@@ -55,9 +55,16 @@ NEXT_PUBLIC_LS_CHECKOUT_AGENCY  = (checkout URL de Agency)
 4. LemonSqueezy dispara el webhook → se crea/actualiza la fila en la tabla `subscriptions` (verificá en Supabase → Table Editor → subscriptions).
 5. Al volver a la app, tu usuario ya tiene el plan activo → más prompts, más modelos, sin el límite del free.
 
-## 7. Pasar a producción
+## 7. Pasar a producción (LIVE)
 
-Cuando todo funcione en test: desactivá Test Mode, **activá el store** (LemonSqueezy pide datos fiscales/identidad porque ellos son el Merchant of Record), y repetí variant IDs / checkout URLs / webhook con los valores de **modo live** (son distintos a los de test).
+Importante: al pasar a live, **los productos de test no se transfieren solos** y al copiarlos obtienen **nuevos variant IDs y nuevas checkout URLs**. Los **webhooks también son separados** por modo. El código NO cambia (lee todo de env vars).
+
+1. **Activar el store**: Settings → Activate store. Pide datos de identidad/negocio + método de **payout** (desde Argentina: PayPal o Wise/transferencia, según lo que ofrezca). Puede requerir verificación.
+2. **Copiar productos a live**: en cada producto → "Copy to Live Mode" (Starter, Pro, Agency).
+3. **Nuevos valores live**: sacá los nuevos Variant IDs y Checkout URLs (botón Share) de los productos live.
+4. **Webhook live**: con Test Mode apagado, Settings → Webhooks → Add endpoint → misma URL `…/api/webhooks/lemonsqueezy`, nuevo signing secret, eventos `subscription_*`.
+5. **Actualizar en Vercel** (con los valores live) y redeploy: `LS_VARIANT_STARTER/PRO/AGENCY`, `NEXT_PUBLIC_LS_CHECKOUT_STARTER/PRO/AGENCY`, `LEMONSQUEEZY_WEBHOOK_SECRET`.
+6. **Prueba real**: suscribite con tarjeta real, verificá la fila en `subscriptions` (status active). Podés reembolsar/cancelar después.
 
 ---
 

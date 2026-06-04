@@ -61,7 +61,7 @@ export async function POST(req) {
     // Guardar el email como lead (no bloquea ni rompe el check si falla).
     let lead = { saved: false };
     if (body.email) {
-      lead = await saveLead(body.email, { source: "checker", brand, category });
+      lead = await saveLead(body.email, { source: "checker", brand, category, attribution: body.attribution || {} });
     }
 
     const report = await runCheck(cfg, providers);

@@ -56,11 +56,14 @@ create table if not exists public.subscriptions (
   status              text not null default 'inactive', -- active | cancelled | expired | inactive
   ls_subscription_id  text,
   ls_customer_id      text,
+  customer_portal     text,
   current_period_end  timestamptz,
   updated_at          timestamptz default now(),
   created_at          timestamptz default now()
 );
 create index if not exists subscriptions_email_idx on public.subscriptions (email);
+-- por si la tabla ya existía de antes:
+alter table public.subscriptions add column if not exists customer_portal text;
 
 -- ───────────────────────── Seguridad (RLS) ───────────────────────────────────
 -- Tablas cerradas. El backend escribe/lee con la SERVICE_KEY (bypassa RLS).
