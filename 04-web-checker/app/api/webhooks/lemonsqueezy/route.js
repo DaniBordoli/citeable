@@ -53,11 +53,14 @@ export async function POST(req) {
   const activeStatuses = ["active", "on_trial", "paused"];
   const status = activeStatuses.includes(attr.status) ? "active" : (attr.status || "inactive");
 
+  // El plan viene del custom data del checkout; fallback al variant_id si no está.
+  const resolvedPlan = custom.plan || planFromVariant(attr.variant_id);
+
   try {
     await upsertSubscription({
       user_id: custom.user_id || null,
       email: attr.user_email || custom.email || null,
-      plan: status === "active" ? planFromVariant(attr.variant_id) : "free",
+      plan: status === "active" ? resolvedPlan : "free",
       status,
       ls_subscription_id: String(payload?.data?.id || ""),
       ls_customer_id: String(attr.customer_id || ""),

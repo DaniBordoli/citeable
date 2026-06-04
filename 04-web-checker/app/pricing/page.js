@@ -29,6 +29,7 @@ export default function Pricing() {
     const params = new URLSearchParams();
     params.set("checkout[email]", user.email || "");
     params.set("checkout[custom][user_id]", user.id);
+    params.set("checkout[custom][plan]", planId);
     return `${base}${sep}${params.toString()}`;
   }
 
